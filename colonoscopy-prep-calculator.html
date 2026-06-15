@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Colonoscopy Prep Calculator</title><!-- v1781502594 -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:    #1B3A5C;
+      --teal:    #2A7F7F;
+      --sky:     #E8F4F8;
+      --amber:   #E8A020;
+      --amber-light: #FFF4DC;
+      --green:   #2E7D52;
+      --green-light: #E8F5EE;
+      --red:     #B94040;
+      --red-light: #FDEAEA;
+      --gray-50: #F8FAFB;
+      --gray-100:#EEF2F5;
+      --gray-300:#C4CDD8;
+      --gray-500:#6B7A8D;
+      --gray-700:#3D4A5C;
+      --purple:      #6B3FA0;
+      --purple-light: #F3EDFB;
+      --white:   #FFFFFF;
+      --text:    #1C2B3A;
+      --radius:  12px;
+      --shadow:  0 2px 16px rgba(27,58,92,0.10);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--gray-50);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--teal) 100%);
+      color: var(--white);
+      padding: 24px 24px 32px;
+      text-align: center;
+    }
+    .header-logo-wrap {
+      margin-bottom: 10px;
+    }
+    .header-logo {
+      width: 160px;
+      height: auto;
+    }
+    header .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      opacity: 0.72;
+      margin-bottom: 10px;
+    }
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(26px, 5vw, 38px);
+      font-weight: 600;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+    header p.subtitle {
+      font-size: 15px;
+      opacity: 0.82;
+      max-width: 480px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    /* ── Main layout ── */
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 32px 16px 60px;
+    }
+
+    /* ── Input card ── */
+    .input-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px 28px 24px;
+      margin-bottom: 28px;
+    }
+    .input-card h2 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .input-card h2 .icon { font-size: 18px; }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 4px;
+    }
+    @media (max-width: 480px) { .field-row { grid-template-columns: 1fr; } }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      color: var(--gray-500);
+      text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--gray-300);
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      color: var(--text);
+      background: var(--gray-50);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      appearance: none;
+    }
+    .field input:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(42,127,127,0.12);
+      background: var(--white);
+    }
+
+    .appt-type-row {
+      margin-top: 18px;
+    }
+    .appt-type-row label.group-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      color: var(--gray-500);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .toggle-group {
+      display: flex;
+      gap: 10px;
+    }
+    .toggle-group input[type="radio"] { display: none; }
+    .toggle-group label {
+      flex: 1;
+      text-align: center;
+      padding: 10px 16px;
+      border: 1.5px solid var(--gray-300);
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--gray-700);
+      background: var(--gray-50);
+      transition: all 0.18s;
+      user-select: none;
+    }
+    .toggle-group input[type="radio"]:checked + label {
+      border-color: var(--teal);
+      background: var(--teal);
+      color: var(--white);
+      box-shadow: 0 2px 8px rgba(42,127,127,0.25);
+    }
+
+    .calc-btn {
+      display: block;
+      width: 100%;
+      margin-top: 22px;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--navy), var(--teal));
+      color: var(--white);
+      border: none;
+      border-radius: 9px;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      transition: opacity 0.18s, transform 0.12s;
+    }
+    .calc-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .calc-btn:active { transform: translateY(0); }
+
+    /* ── Results ── */
+    #results { display: none; }
+
+    .results-header {
+      background: var(--navy);
+      color: var(--white);
+      border-radius: var(--radius) var(--radius) 0 0;
+      padding: 20px 24px 16px;
+    }
+    .results-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.15);
+    }
+    .results-logo {
+      width: 160px;
+      height: auto;
+      display: block;
+    }
+    .results-header-badge {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0.55;
+      text-align: right;
+    }
+    .results-header .patient-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0.65;
+      margin-bottom: 4px;
+    }
+    .results-header h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 2px;
+      color: var(--white);
+    }
+    .results-header .appt-meta {
+      font-size: 13px;
+      opacity: 0.75;
+    }
+    .results-header .appt-location {
+      font-size: 12px;
+      opacity: 0.80;
+      margin-top: 4px;
+      letter-spacing: 0.3px;
+    }
+
+    .timeline {
+      background: var(--white);
+      border-radius: 0 0 var(--radius) var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+      position: relative;
+    }
+    .step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 38px;
+      top: 64px;
+      bottom: 0;
+      width: 2px;
+      background: var(--gray-100);
+      z-index: 0;
+    }
+
+    .step-left {
+      width: 68px;
+      min-width: 68px;
+      padding: 20px 0 20px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      z-index: 1;
+    }
+    .step-dot {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .step-day-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      text-align: center;
+      color: var(--gray-500);
+      line-height: 1.3;
+    }
+
+    .step-body {
+      flex: 1;
+      padding: 20px 20px 20px 4px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .step:last-child .step-body { border-bottom: none; }
+
+    .step-countdown {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .step.solid  .step-countdown { color: var(--red); }
+    .step.liquid .step-countdown { color: var(--teal); }
+    .step.prep   .step-countdown { color: var(--amber); }
+    .step.final  .step-countdown { color: var(--green); }
+    .step.appt   .step-countdown { color: var(--navy); }
+    .step.meds   .step-countdown { color: var(--purple); }
+
+    .step-time {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--gray-500);
+      letter-spacing: 0.2px;
+      margin-bottom: 5px;
+    }
+    .step-time strong {
+      font-weight: 700;
+      color: var(--gray-700);
+    }
+    .step-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+    .step-desc {
+      font-size: 13.5px;
+      color: var(--gray-700);
+      line-height: 1.55;
+    }
+    .step-desc strong { color: var(--text); font-weight: 600; }
+
+    /* Color themes per step type */
+    .step.solid    .step-dot { background: var(--red-light);   color: var(--red); }
+    .step.liquid   .step-dot { background: var(--sky);         color: var(--teal); }
+    .step.prep     .step-dot { background: var(--amber-light); color: var(--amber); }
+    .step.final    .step-dot { background: var(--green-light); color: var(--green); }
+    .step.appt     .step-dot { background: var(--navy);        color: var(--white); }
+    .step.meds     .step-dot { background: var(--purple-light); color: var(--purple); }
+    .step.lastdose .step-dot { background: #FFF0E0; color: #C26A00; }
+    .step.lastdose .step-countdown { color: #C26A00; }
+
+    /* ── Medication question ── */
+    .meds-question {
+      margin-top: 20px;
+      border: 1.5px solid var(--gray-300);
+      border-radius: 10px;
+      padding: 16px 18px;
+      background: var(--gray-50);
+    }
+    .meds-question .q-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--gray-500);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      display: block;
+    }
+    .med-category {
+      margin-bottom: 16px;
+      border: 1px solid var(--gray-100);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--white);
+    }
+    .med-category:last-child { margin-bottom: 0; }
+    .med-cat-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--white);
+      background: var(--navy);
+      padding: 7px 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .med-note {
+      font-size: 11px;
+      color: var(--gray-500);
+      font-style: italic;
+      padding: 5px 12px 0;
+    }
+    .med-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .med-item-row:last-child { border-bottom: none; }
+    .med-name {
+      font-size: 13px;
+      color: var(--gray-700);
+      line-height: 1.4;
+      flex: 1;
+    }
+    .yn-toggle {
+      display: flex;
+      gap: 0;
+      flex-shrink: 0;
+    }
+    .yn-toggle input[type="radio"] { display: none; }
+    .yn-toggle label {
+      padding: 5px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1.5px solid var(--gray-300);
+      color: var(--gray-500);
+      background: var(--white);
+      transition: all 0.15s;
+    }
+    .yn-toggle label:first-of-type {
+      border-radius: 6px 0 0 6px;
+      border-right-width: 0.75px;
+    }
+    .yn-toggle label:last-of-type {
+      border-radius: 0 6px 6px 0;
+      border-left-width: 0.75px;
+    }
+    .yn-toggle input[value="yes"]:checked + label {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: var(--white);
+    }
+    .yn-toggle input[value="no"]:checked + label {
+      background: var(--gray-100);
+      border-color: var(--gray-300);
+      color: var(--gray-700);
+    }
+
+    /* ── Blood thinner checklist dropdown ── */
+    .bt-list-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--gray-500);
+      padding: 10px 12px 6px;
+      background: var(--gray-50);
+      border-top: 1px solid var(--gray-100);
+    }
+    .bt-check-row {
+      padding: 7px 12px;
+      border-bottom: 1px solid var(--gray-100);
+      background: var(--white);
+    }
+    .bt-check-row:last-child { border-bottom: none; }
+    .bt-check-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--gray-700);
+      cursor: pointer;
+      user-select: none;
+    }
+    .bt-check-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--purple);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .bt-check-label:hover { color: var(--text); }
+
+    /* ── Blood thinners gate + dropdown ── */
+    .bt-gate-row {
+      background: var(--white);
+      padding: 14px 14px !important;
+      border-bottom: none !important;
+    }
+    .bt-gate-row .med-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    #btMedList {
+      border-top: 2px dashed var(--purple-light);
+      background: #faf8ff;
+      padding: 0 0 4px 0;
+      animation: slideDown 0.22s ease;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .bt-list-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--purple);
+      padding: 10px 14px 8px;
+      background: var(--purple-light);
+      border-bottom: 1px solid #e2d5f5;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .bt-check-row {
+      padding: 8px 14px;
+      border-bottom: 1px solid #ede8f8;
+      transition: background 0.12s;
+    }
+    .bt-check-row:last-child { border-bottom: none; }
+    .bt-check-row:hover { background: #f3edfb; }
+    .bt-check-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--gray-700);
+      cursor: pointer;
+      padding: 2px 0;
+    }
+    .bt-check-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--purple);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .bt-check-label:hover { color: var(--text); }
+
+    /* ── Meds detail toggle row ── */
+    .meds-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--purple-light);
+      border: 1.5px solid #e2d5f5;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-top: 16px;
+    }
+    .meds-toggle-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--purple);
+    }
+
+    .meds-box {
+      margin-top: 20px;
+      background: var(--purple-light);
+      border-left: 4px solid var(--purple);
+      border-radius: 8px;
+      padding: 18px 20px;
+    }
+    .meds-box h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--purple);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 12px;
+    }
+    .meds-block {
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(107,63,160,0.15);
+    }
+    .meds-block:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+    .meds-block-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--purple);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 5px;
+    }
+    .meds-block p {
+      font-size: 13px;
+      color: var(--gray-700);
+      line-height: 1.55;
+      margin: 0;
+    }
+    .meds-block p strong { color: var(--text); }
+
+    /* ── Tips box ── */
+    .tips-box {
+      margin-top: 20px;
+      background: var(--sky);
+      border-left: 4px solid var(--teal);
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+    .tips-box h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 10px;
+    }
+    .tips-box ul {
+      list-style: none;
+      padding: 0;
+    }
+    .tips-box ul li {
+      font-size: 13px;
+      color: var(--gray-700);
+      padding: 3px 0;
+      padding-left: 16px;
+      position: relative;
+      line-height: 1.5;
+    }
+    .tips-box ul li::before {
+      content: '✓';
+      position: absolute;
+      left: 0;
+      color: var(--teal);
+      font-weight: 700;
+    }
+
+    /* ── Print / PDF button ── */
+    .action-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .btn-secondary {
+      flex: 1;
+      padding: 12px;
+      background: var(--white);
+      color: var(--navy);
+      border: 1.5px solid var(--navy);
+      border-radius: 9px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-secondary:hover { background: var(--sky); }
+    .btn-primary {
+      flex: 1;
+      padding: 12px;
+      background: var(--navy);
+      color: var(--white);
+      border: none;
+      border-radius: 9px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.88; }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--gray-500);
+      padding: 0 16px 32px;
+    }
+
+    /* ── Print styles ── */
+    @media print {
+      body { background: white; }
+      header { display: none !important; }
+      .input-card, .action-row, footer { display: none !important; }
+      #results { display: block !important; }
+      .step-dot { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .results-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .results-logo { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .tips-box { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .meds-box { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .step-dot, .med-cat-title { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .appt-location { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-logo-wrap">
+    <img src="data:image/png;base64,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CUIAAIBQghAAACCUIAQAAAglCAEAAEIJQgAAgFCCEAAAIJQgBAAACCUIAQAAQglCAACAUIIQAAAglCAEAAAIJQgBAABCCUIAAIBQghAAACCUIAQAAAglCAEAAEIJQgAAgFCCEAAAIJQgBAAACCUIAQAAQglCAACAUIIQAAAglCAEAAAIJQgBAABCCUIAAIBQghAAACCUIAQAAAglCAEAAEIJQgAAgFCCEAAAIJQgBAAACCUIAQAAQglCAACAUIIQAAAglCAEAAAIJQgBAABCCUIAAIBQghAAACCUIAQAAAglCAEAAEIJQgAAgFCCEAAAIJQgBAAACCUIAQAAQglCAACAUIIQAAAglCAEAAAIJQgBAABCCUIAAIBQghAAACCUIAQAAAglCAEAAEIJQgAAgFCCEAAAIJQgBAAACCUIAQAAQglCAACAUIIQAAAglCAEAAAIJQgBAABCCUIAAIBQghAAACCUIAQAAAglCAEAAEIJQgAAgFCCEAAAIJQgBAAACCUIAQAAQglCAACAUIIQAAAglCAEAAAIJQgBAABCCUIAAIBQghAAACCUIAQAAAglCAEAAEIJQgAAgFCCEAAAIJQgBAAACCUIAQAAQglCAACAUIIQAAAglCAEAAAIJQgBAABCCUIAAIBQghAAACCUIAQAAAglCAEAAEIJQgAAgFCCEAAAIJQgBAAACCUIAQAAQglCAACAUIIQAAAglCAEAAAIJQgBAABCCUIAAIBQghAAACCUIAQAAAglCAEAAEIJQgAAgFCCEAAAIJQgBAAACCUIAQAAQglCAACAUIIQAAAglCAEAAAIJQgBAABCCUIAAIBQghAAACCUIAQAAAglCAEAAEIJQgAAgFCCEAAAIJQgBAAACCUIAQAAQglCAACAUIIQAAAglCAEAAAIJQgBAABCCUIAAIBQghAAACCUIAQAAAglCAEAAEIJQgAAgFCCEAAAIJQgBAAACCUIAQAAQglCAACAUIIQAAAglCAEAAAIJQgBAABCCUIAAIBQghAAACCUIAQAAAglCAEAAEIJQgAAgFCCEAAAIJQgBAAACCUIAQAAQv0P4IFNDNWfZhUAAAAASUVORK5CYII=" alt="Kaiser Permanente" class="header-logo" />
+  </div>
+  <div class="eyebrow">Patient Preparation Guide</div>
+  <h1>Colonoscopy Prep Calculator</h1>
+  <p class="subtitle">Enter your appointment details to receive a personalized, step-by-step preparation schedule.</p>
+</header>
+
+<main>
+
+  <!-- Input Card -->
+  <div class="input-card">
+    <h2><span class="icon">📅</span> Your Appointment Details</h2>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Appointment Date</label>
+        <input type="date" id="apptDate" />
+      </div>
+      <div class="field">
+        <label>Procedure Time</label>
+        <input type="time" id="apptTime" />
+      </div>
+    </div>
+
+    <div class="field-row" style="margin-top:14px;">
+      <div class="field">
+        <label>Patient Name (optional)</label>
+        <input type="text" id="patientName" placeholder="e.g. Jane Smith" />
+      </div>
+      <div class="field">
+        <label>Provider / Clinic (optional)</label>
+        <input type="text" id="providerName" placeholder="e.g. Dr. Johnson" />
+      </div>
+    </div>
+
+    <div class="appt-type-row">
+      <label class="group-label">Appointment Time of Day</label>
+      <div class="toggle-group">
+        <input type="radio" name="apptType" id="typeAM" value="AM" checked />
+        <label for="typeAM">☀️ Morning (AM)</label>
+        <input type="radio" name="apptType" id="typePM" value="PM" />
+        <label for="typePM">🌙 Afternoon (PM)</label>
+      </div>
+    </div>
+
+    <div class="meds-question">
+      <span class="q-label">💊 Medication Check — Select All That Apply</span>
+
+      <div class="med-category">
+        <div class="med-cat-title">🚨 Blood Thinners &amp; Anticoagulants</div>
+        <div class="med-item-row bt-gate-row">
+          <span class="med-name">Is this patient currently taking any blood thinners or anticoagulants?</span>
+          <div class="yn-toggle">
+            <input type="radio" name="medBTGate" id="btGateYes" value="yes" onchange="toggleBTList()" /><label for="btGateYes">Yes</label>
+            <input type="radio" name="medBTGate" id="btGateNo" value="no" checked onchange="toggleBTList()" /><label for="btGateNo">No</label>
+          </div>
+        </div>
+        <div id="btMedList" style="display:none;">
+          <div class="bt-list-label">✓ Select each medication the patient is taking:</div>
+          <div class="bt-check-row"><label class="bt-check-label"><input type="checkbox" name="btMed" value="Clopidogrel (Plavix®)" /> Clopidogrel (Plavix®)</label></div>
+          <div class="bt-check-row"><label class="bt-check-label"><input type="checkbox" name="btMed" value="Dabigatran (Pradaxa®)" /> Dabigatran (Pradaxa®)</label></div>
+          <div class="bt-check-row"><label class="bt-check-label"><input type="checkbox" name="btMed" value="Rivaroxaban (Xarelto®)" /> Rivaroxaban (Xarelto®)</label></div>
+          <div class="bt-check-row"><label class="bt-check-label"><input type="checkbox" name="btMed" value="Apixaban (Eliquis®)" /> Apixaban (Eliquis®)</label></div>
+          <div class="bt-check-row"><label class="bt-check-label"><input type="checkbox" name="btMed" value="Ticlopidine (Ticlid®)" /> Ticlopidine (Ticlid®)</label></div>
+          <div class="bt-check-row"><label class="bt-check-label"><input type="checkbox" name="btMed" value="Prasugrel (Effient)" /> Prasugrel (Effient)</label></div>
+          <div class="bt-check-row"><label class="bt-check-label"><input type="checkbox" name="btMed" value="Edoxaban (Savaysa)" /> Edoxaban (Savaysa)</label></div>
+          <div class="bt-check-row"><label class="bt-check-label"><input type="checkbox" name="btMed" value="Heparin" /> Heparin</label></div>
+          <div class="bt-check-row"><label class="bt-check-label"><input type="checkbox" name="btMed" value="Lovenox" /> Lovenox</label></div>
+          <div class="bt-check-row"><label class="bt-check-label"><input type="checkbox" name="btMed" value="Ticagrelor (Brilinta)" /> Ticagrelor (Brilinta)</label></div>
+          <div class="bt-check-row"><label class="bt-check-label"><input type="checkbox" name="btMed" value="Warfarin (Coumadin)" id="wfCheck" /> Warfarin (Coumadin) <span style="font-size:11px;color:var(--purple);font-weight:600;margin-left:6px;">— call Anticoagulation Pharmacy</span></label></div>
+          <div class="bt-check-row"><label class="bt-check-label"><input type="checkbox" name="btMed" value="Other blood thinner or anticoagulant" /> Other blood thinner / anticoagulant</label></div>
+        </div>
+      </div>
+
+      <div class="med-category">
+        <div class="med-cat-title">🛑 NSAIDs, Iron, Fish Oil &amp; Vitamin E</div>
+        <div class="med-item-row">
+          <span class="med-name">Ibuprofen, Motrin, Aleve, Advil, Naprosyn, Meloxicam, Mobic, Iron, Fish Oil, or Vitamin E</span>
+          <div class="yn-toggle">
+            <input type="radio" name="medNSAIDs" id="nsYes" value="yes" /><label for="nsYes">Yes</label>
+            <input type="radio" name="medNSAIDs" id="nsNo" value="no" checked /><label for="nsNo">No</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="med-category">
+        <div class="med-cat-title">⚖️ Weight Loss Medication</div>
+        <div class="med-item-row">
+          <span class="med-name">Phentermine (Adipex-P, Lomaira)</span>
+          <div class="yn-toggle">
+            <input type="radio" name="medPhentermine" id="phYes" value="yes" /><label for="phYes">Yes</label>
+            <input type="radio" name="medPhentermine" id="phNo" value="no" checked /><label for="phNo">No</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="med-category">
+        <div class="med-cat-title">🩺 GLP-1 Medications</div>
+        <div class="med-note">Stop 7 days before your procedure.</div>
+        <div class="med-item-row"><span class="med-name">Semaglutide (Ozempic® / Wegovy®)</span><div class="yn-toggle"><input type="radio" name="medGlp1Ozempic" id="glp1aYes" value="yes" /><label for="glp1aYes">Yes</label><input type="radio" name="medGlp1Ozempic" id="glp1aNo" value="no" checked /><label for="glp1aNo">No</label></div></div>
+        <div class="med-item-row"><span class="med-name">Dulaglutide (Trulicity®)</span><div class="yn-toggle"><input type="radio" name="medGlp1Trulicity" id="glp1bYes" value="yes" /><label for="glp1bYes">Yes</label><input type="radio" name="medGlp1Trulicity" id="glp1bNo" value="no" checked /><label for="glp1bNo">No</label></div></div>
+        <div class="med-item-row"><span class="med-name">Liraglutide (Victoza® / Saxenda®)</span><div class="yn-toggle"><input type="radio" name="medGlp1Victoza" id="glp1cYes" value="yes" /><label for="glp1cYes">Yes</label><input type="radio" name="medGlp1Victoza" id="glp1cNo" value="no" checked /><label for="glp1cNo">No</label></div></div>
+        <div class="med-item-row"><span class="med-name">Exenatide (Byetta®)</span><div class="yn-toggle"><input type="radio" name="medGlp1Byetta" id="glp1dYes" value="yes" /><label for="glp1dYes">Yes</label><input type="radio" name="medGlp1Byetta" id="glp1dNo" value="no" checked /><label for="glp1dNo">No</label></div></div>
+        <div class="med-item-row"><span class="med-name">Lixisenatide (Adlyxin®)</span><div class="yn-toggle"><input type="radio" name="medGlp1Adlyxin" id="glp1eYes" value="yes" /><label for="glp1eYes">Yes</label><input type="radio" name="medGlp1Adlyxin" id="glp1eNo" value="no" checked /><label for="glp1eNo">No</label></div></div>
+        <div class="med-item-row"><span class="med-name">Semaglutide oral (Rybelsus®)</span><div class="yn-toggle"><input type="radio" name="medGlp1Rybelsus" id="glp1fYes" value="yes" /><label for="glp1fYes">Yes</label><input type="radio" name="medGlp1Rybelsus" id="glp1fNo" value="no" checked /><label for="glp1fNo">No</label></div></div>
+        <div class="med-item-row"><span class="med-name">Tirzepatide (Mounjaro® / Zepbound®)</span><div class="yn-toggle"><input type="radio" name="medGlp1Mounjaro" id="glp1gYes" value="yes" /><label for="glp1gYes">Yes</label><input type="radio" name="medGlp1Mounjaro" id="glp1gNo" value="no" checked /><label for="glp1gNo">No</label></div></div>
+        <div class="med-item-row"><span class="med-name">Exenatide ER (Bydureon®)</span><div class="yn-toggle"><input type="radio" name="medGlp1Bydureon" id="glp1hYes" value="yes" /><label for="glp1hYes">Yes</label><input type="radio" name="medGlp1Bydureon" id="glp1hNo" value="no" checked /><label for="glp1hNo">No</label></div></div>
+      </div>
+
+      <div class="med-category">
+        <div class="med-cat-title">🔵 Diabetes / SGLT2 Inhibitors</div>
+        <div class="med-note">Stop dates vary — see instructions generated below.</div>
+        <div class="med-item-row"><span class="med-name">Bexagliflozin (Brenzavvy) — stop 3 days (72 hrs) before</span><div class="yn-toggle"><input type="radio" name="medBrenzavvy" id="sglt1Yes" value="yes" /><label for="sglt1Yes">Yes</label><input type="radio" name="medBrenzavvy" id="sglt1No" value="no" checked /><label for="sglt1No">No</label></div></div>
+        <div class="med-item-row"><span class="med-name">Ertugliflozin (Steglatro) — stop 4 days (84 hrs) before</span><div class="yn-toggle"><input type="radio" name="medSteglatro" id="sglt2Yes" value="yes" /><label for="sglt2Yes">Yes</label><input type="radio" name="medSteglatro" id="sglt2No" value="no" checked /><label for="sglt2No">No</label></div></div>
+        <div class="med-item-row"><span class="med-name">Dapagliflozin (Farxiga) — stop 3 days (72 hrs) before</span><div class="yn-toggle"><input type="radio" name="medFarxiga" id="sglt3Yes" value="yes" /><label for="sglt3Yes">Yes</label><input type="radio" name="medFarxiga" id="sglt3No" value="no" checked /><label for="sglt3No">No</label></div></div>
+        <div class="med-item-row"><span class="med-name">Canagliflozin (Invokana) — stop 3 days (72 hrs) before</span><div class="yn-toggle"><input type="radio" name="medInvokana" id="sglt4Yes" value="yes" /><label for="sglt4Yes">Yes</label><input type="radio" name="medInvokana" id="sglt4No" value="no" checked /><label for="sglt4No">No</label></div></div>
+        <div class="med-item-row"><span class="med-name">Empagliflozin (Jardiance) — stop 3 days (72 hrs) before</span><div class="yn-toggle"><input type="radio" name="medJardiance" id="sglt5Yes" value="yes" /><label for="sglt5Yes">Yes</label><input type="radio" name="medJardiance" id="sglt5No" value="no" checked /><label for="sglt5No">No</label></div></div>
+        <div class="med-item-row"><span class="med-name">Exenatide (Byetta) — stop day of procedure</span><div class="yn-toggle"><input type="radio" name="medDByetta" id="sglt6Yes" value="yes" /><label for="sglt6Yes">Yes</label><input type="radio" name="medDByetta" id="sglt6No" value="no" checked /><label for="sglt6No">No</label></div></div>
+        <div class="med-item-row"><span class="med-name">Liraglutide (Victoza) — stop day of procedure</span><div class="yn-toggle"><input type="radio" name="medDVictoza" id="sglt7Yes" value="yes" /><label for="sglt7Yes">Yes</label><input type="radio" name="medDVictoza" id="sglt7No" value="no" checked /><label for="sglt7No">No</label></div></div>
+        <div class="med-item-row"><span class="med-name">Lixisenatide (Adlyxin) — stop day of procedure</span><div class="yn-toggle"><input type="radio" name="medDAdlyxin" id="sglt8Yes" value="yes" /><label for="sglt8Yes">Yes</label><input type="radio" name="medDAdlyxin" id="sglt8No" value="no" checked /><label for="sglt8No">No</label></div></div>
+        <div class="med-item-row"><span class="med-name">Semaglutide oral (Rybelsus) — stop day of procedure</span><div class="yn-toggle"><input type="radio" name="medDRybelsus" id="sglt9Yes" value="yes" /><label for="sglt9Yes">Yes</label><input type="radio" name="medDRybelsus" id="sglt9No" value="no" checked /><label for="sglt9No">No</label></div></div>
+      </div>
+
+    </div>
+
+    <button class="calc-btn" onclick="calculate()">Generate My Prep Schedule →</button>
+  </div>
+
+  <!-- Results -->
+  <div id="results">
+
+    <div class="results-header">
+      <div class="results-header-top">
+        <img src="data:image/png;base64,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CUIAAIBQghAAACCUIAQAAAglCAEAAEIJQgAAgFCCEAAAIJQgBAAACCUIAQAAQglCAACAUIIQAAAglCAEAAAIJQgBAABCCUIAAIBQghAAACCUIAQAAAglCAEAAEIJQgAAgFCCEAAAIJQgBAAACCUIAQAAQglCAACAUIIQAAAglCAEAAAIJQgBAABCCUIAAIBQghAAACCUIAQAAAglCAEAAEIJQgAAgFCCEAAAIJQgBAAACCUIAQAAQglCAACAUIIQAAAglCAEAAAIJQgBAABCCUIAAIBQghAAACCUIAQAAAglCAEAAEIJQgAAgFCCEAAAIJQgBAAACCUIAQAAQglCAACAUIIQAAAglCAEAAAIJQgBAABCCUIAAIBQghAAACCUIAQAAAglCAEAAEIJQgAAgFCCEAAAIJQgBAAACCUIAQAAQglCAACAUIIQAAAglCAEAAAIJQgBAABCCUIAAIBQghAAACCUIAQAAAglCAEAAEIJQgAAgFCCEAAAIJQgBAAACCUIAQAAQglCAACAUIIQAAAglCAEAAAIJQgBAABCCUIAAIBQghAAACCUIAQAAAglCAEAAEIJQgAAgFCCEAAAIJQgBAAACCUIAQAAQglCAACAUIIQAAAglCAEAAAIJQgBAABCCUIAAIBQghAAACCUIAQAAAglCAEAAEIJQgAAgFCCEAAAIJQgBAAACCUIAQAAQglCAACAUIIQAAAglCAEAAAIJQgBAABCCUIAAIBQghAAACCUIAQAAAglCAEAAEIJQgAAgFCCEAAAIJQgBAAACCUIAQAAQglCAACAUIIQAAAglCAEAAAIJQgBAABCCUIAAIBQghAAACCUIAQAAAglCAEAAEIJQgAAgFCCEAAAIJQgBAAACCUIAQAAQglCAACAUIIQAAAglCAEAAAIJQgBAABCCUIAAIBQghAAACCUIAQAAAglCAEAAEIJQgAAgFCCEAAAIJQgBAAACCUIAQAAQglCAACAUIIQAAAglCAEAAAIJQgBAABCCUIAAIBQghAAACCUIAQAAAglCAEAAEIJQgAAgFCCEAAAIJQgBAAACCUIAQAAQv0P4IFNDNWfZhUAAAAASUVORK5CYII=" alt="Kaiser Permanente" class="results-logo" />
+        <div class="results-header-badge">Personalized Prep Schedule</div>
+      </div>
+      <h3 id="resultName">Your Colonoscopy Preparation</h3>
+      <div class="appt-meta" id="resultMeta"></div>
+      <div class="appt-location" id="resultLocation" style="display:none;">📍 Kaiser Permanente Ontario — GI Lab Building A</div>
+    </div>
+
+    <div class="timeline" id="timeline"></div>
+
+    <div id="medsToggleRow" style="display:none;" class="meds-toggle-row">
+      <span class="meds-toggle-label">💊 Include detailed medication instructions?</span>
+      <div class="yn-toggle">
+        <input type="radio" name="showMedsDetail" id="showMedsYes" value="yes" onchange="toggleMedsDetail()" />
+        <label for="showMedsYes">Yes</label>
+        <input type="radio" name="showMedsDetail" id="showMedsNo" value="no" checked onchange="toggleMedsDetail()" />
+        <label for="showMedsNo">No</label>
+      </div>
+    </div>
+
+    <div id="medsBox" style="display:none;" class="meds-box"></div>
+
+    <div class="tips-box">
+      <h4>💧 Clear Liquid Options</h4>
+      <ul>
+        <li>Water, clear broth, or bouillon</li>
+        <li>Apple juice, white grape juice, or lemonade (no pulp)</li>
+        <li>Clear sports drinks (Gatorade, Pedialyte — avoid red or purple)</li>
+        <li>Plain gelatin/Jell-O (avoid red or purple)</li>
+        <li>Black coffee or plain tea (no milk or creamer)</li>
+        <li><strong>Avoid anything red, purple, or with pulp</strong></li>
+      </ul>
+    </div>
+
+    <div class="action-row">
+      <button class="btn-secondary" onclick="copyText()">📋 Copy for Epic AVS</button>
+      <button class="btn-primary" onclick="printResults()">🖨️ Print / Save as PDF</button>
+    </div>
+
+    <textarea id="epicText" style="position:absolute;left:-9999px;top:0;" readonly></textarea>
+  </div>
+
+</main>
+
+<footer>
+  <p>For questions about your preparation, please contact your provider's office.</p>
+</footer>
+
+<script>
+  function formatDate(d) {
+    return d.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+  }
+  function formatShortDate(d) {
+    return d.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+  }
+  function formatTime(h, m) {
+    const suffix = h >= 12 ? 'PM' : 'AM';
+    const hr = h % 12 === 0 ? 12 : h % 12;
+    return `${hr}:${String(m).padStart(2,'0')} ${suffix}`;
+  }
+  function addDays(d, n) {
+    const r = new Date(d); r.setDate(r.getDate() + n); return r;
+  }
+
+  function block(icon, title, body) {
+    return `<div class="meds-block"><div class="meds-block-title">${icon} ${title}</div><p>${body}</p></div>`;
+  }
+
+  function toggleMedsDetail() {
+    const show = document.getElementById('showMedsYes').checked;
+    document.getElementById('medsBox').style.display = show ? 'block' : 'none';
+  }
+
+  function isYes(name) {
+    const el = document.querySelector(`input[name="${name}"]:checked`);
+    return el && el.value === 'yes';
+  }
+
+  function toggleBTList() {
+    const isYesGate = document.getElementById('btGateYes').checked;
+    document.getElementById('btMedList').style.display = isYesGate ? 'block' : 'none';
+    if (!isYesGate) {
+      // Uncheck all when collapsed
+      document.querySelectorAll('input[name="btMed"]').forEach(cb => cb.checked = false);
+    }
+  }
+
+  function calculate() {
+    const dateVal = document.getElementById('apptDate').value;
+    const timeVal = document.getElementById('apptTime').value;
+    const patientName = document.getElementById('patientName').value.trim();
+    const providerName = document.getElementById('providerName').value.trim();
+
+    if (!dateVal || !timeVal) {
+      alert('Please enter both your appointment date and time.');
+      return;
+    }
+
+    // Build appointment datetime
+    const [yr, mo, dy] = dateVal.split('-').map(Number);
+    const [hr, mn] = timeVal.split(':').map(Number);
+
+    // Key dates
+    const apptDay        = new Date(yr, mo - 1, dy);
+    const nightBefore    = addDays(apptDay, -1);
+    const twoDaysBefore  = addDays(apptDay, -2);
+    const threeDaysBefore= addDays(apptDay, -3);
+    const fourDaysBefore = addDays(apptDay, -4);
+    const sevenDaysBefore= addDays(apptDay, -7);
+    const fourteenBefore = addDays(apptDay, -14);
+
+    // Final prep: 5 hours before procedure
+    const finalPrepTime = formatTime(((hr - 5 + 24) % 24), mn);
+
+    // Read blood thinner checkboxes
+    const btGateYes = document.getElementById('btGateYes').checked;
+    const checkedBT = btGateYes
+      ? [...document.querySelectorAll('input[name="btMed"]:checked')].map(cb => cb.value)
+      : [];
+    const hasWarfarin = checkedBT.includes('Warfarin (Coumadin)');
+    const hasOtherBT  = checkedBT.some(v => v !== 'Warfarin (Coumadin)');
+
+    // Read medication selections
+    const meds = {
+      bloodThinners: hasOtherBT,
+      bloodThinnerList: checkedBT.filter(v => v !== 'Warfarin (Coumadin)'),
+      warfarin:      hasWarfarin,
+      nsaids:        isYes('medNSAIDs'),
+      aspirin81:     isYes('medAspirin81'),
+      aspirin325:    isYes('medAspirin325'),
+      phentermine:   isYes('medPhentermine'),
+      // GLP-1s (7-day stop)
+      ozempic:       isYes('medGlp1Ozempic'),
+      trulicity:     isYes('medGlp1Trulicity'),
+      victoza:       isYes('medGlp1Victoza'),
+      byetta:        isYes('medGlp1Byetta'),
+      adlyxin:       isYes('medGlp1Adlyxin'),
+      rybelsus:      isYes('medGlp1Rybelsus'),
+      mounjaro:      isYes('medGlp1Mounjaro'),
+      bydureon:      isYes('medGlp1Bydureon'),
+      // SGLT2 / Diabetes — varied stop dates
+      brenzavvy:     isYes('medBrenzavvy'),   // 3 days
+      steglatro:     isYes('medSteglatro'),   // 4 days
+      farxiga:       isYes('medFarxiga'),     // 3 days
+      invokana:      isYes('medInvokana'),    // 3 days
+      jardiance:     isYes('medJardiance'),   // 3 days
+      // Day-of stops (listed under Diabetes/SGLT2)
+      dByetta:       isYes('medDByetta'),
+      dVictoza:      isYes('medDVictoza'),
+      dAdlyxin:      isYes('medDAdlyxin'),
+      dRybelsus:     isYes('medDRybelsus'),
+    };
+
+    const anyMed = Object.values(meds).some(Boolean);
+
+    // ── Build medication timeline steps ──────────────────
+    const medSteps = [];
+
+    // Helper to push only a last-dose step (stop date removed)
+    function pushMedPair({ emoji, lastDoseDate, stopDate, lastDoseCountdown, stopCountdown, names, note, warfarinNote }) {
+      const nameList = names.join('</strong>, <strong>');
+      const namesStr = `<strong>${nameList}</strong>`;
+
+      // Last Dose step only
+      medSteps.push({
+        type: 'lastdose', emoji: '💊',
+        sortDate: new Date(lastDoseDate.getFullYear(), lastDoseDate.getMonth(), lastDoseDate.getDate(), 8, 0),
+        countdown: lastDoseCountdown,
+        dayLabel: formatShortDate(lastDoseDate),
+        timeLabel: formatShortDate(lastDoseDate),
+        title: `Last Dose — ${names.join(', ')}`,
+        desc: `Take your <strong>last dose</strong> of ${namesStr} today (${formatShortDate(lastDoseDate)}). <strong>Do not take another dose after today.</strong> Stop date: <strong>${formatShortDate(stopDate)}</strong>.${warfarinNote ? ' ' + warfarinNote : ''}${note ? ' ' + note : ''}`
+      });
+    }
+
+    // ── Phentermine — stop 14 days before, last dose 15 days before ──
+    if (meds.phentermine) {
+      const fifteenBefore = addDays(apptDay, -15);
+      pushMedPair({
+        emoji: '⚖️',
+        lastDoseDate: fifteenBefore,
+        stopDate: fourteenBefore,
+        lastDoseCountdown: '15 Days Before',
+        stopCountdown: '14 Days Before — STOP',
+        names: ['Phentermine (Adipex-P / Lomaira)'],
+      });
+    }
+
+    // ── Blood thinners & NSAIDs — stop 7 days before, last dose 8 days before ──
+    const eightDaysBefore = addDays(apptDay, -8);
+
+    if (meds.bloodThinners) {
+      const nonWarfarinList = meds.bloodThinnerList;
+      pushMedPair({
+        emoji: '🚨',
+        lastDoseDate: eightDaysBefore,
+        stopDate: sevenDaysBefore,
+        lastDoseCountdown: '8 Days Before',
+        stopCountdown: '7 Days Before — STOP',
+        names: nonWarfarinList,
+        note: 'Call your doctor <strong>immediately</strong> to confirm it is safe to stop. Contact info is on your medication label or at <strong>kp.org</strong>. Also call if you have had a <strong>stent placed or stroke within the last year</strong>.'
+      });
+    }
+
+    if (meds.warfarin) {
+      pushMedPair({
+        emoji: '🚨',
+        lastDoseDate: eightDaysBefore,
+        stopDate: sevenDaysBefore,
+        lastDoseCountdown: '8 Days Before',
+        stopCountdown: '7 Days Before — STOP',
+        names: ['Warfarin (Coumadin)'],
+        warfarinNote: 'Call the <strong>Anticoagulation Pharmacy</strong> to confirm your exact stop date.'
+      });
+    }
+
+    if (meds.nsaids) {
+      pushMedPair({
+        emoji: '🛑',
+        lastDoseDate: eightDaysBefore,
+        stopDate: sevenDaysBefore,
+        lastDoseCountdown: '8 Days Before',
+        stopCountdown: '7 Days Before — STOP',
+        names: ['NSAIDs (Ibuprofen, Motrin, Aleve, Advil, Naprosyn, Meloxicam, Mobic)', 'Iron', 'Fish Oil', 'Vitamin E'],
+      });
+    }
+
+    if (meds.aspirin325) {
+      pushMedPair({
+        emoji: '🛑',
+        lastDoseDate: eightDaysBefore,
+        stopDate: sevenDaysBefore,
+        lastDoseCountdown: '8 Days Before',
+        stopCountdown: '7 Days Before — STOP',
+        names: ['Aspirin 325mg'],
+      });
+    }
+
+    if (meds.aspirin81) {
+      medSteps.push({
+        type: 'meds', emoji: '💛',
+        sortDate: new Date(sevenDaysBefore.getFullYear(), sevenDaysBefore.getMonth(), sevenDaysBefore.getDate(), 8, 2),
+        countdown: 'No Change',
+        dayLabel: 'Continue as prescribed',
+        timeLabel: 'No Change Needed',
+        title: 'Aspirin 81mg — Do NOT Stop',
+        desc: `<strong>Do not stop taking Aspirin 81mg</strong> if you have a prescription for it. Continue taking it as prescribed through your procedure.`
+      });
+    }
+
+    // ── GLP-1s — stop 7 days before, last dose 8 days before ──
+    const glp1_7day = [];
+    if (meds.ozempic)   glp1_7day.push('Semaglutide (Ozempic® / Wegovy®)');
+    if (meds.trulicity) glp1_7day.push('Dulaglutide (Trulicity®)');
+    if (meds.victoza)   glp1_7day.push('Liraglutide (Victoza® / Saxenda®)');
+    if (meds.byetta)    glp1_7day.push('Exenatide (Byetta®)');
+    if (meds.adlyxin)   glp1_7day.push('Lixisenatide (Adlyxin®)');
+    if (meds.rybelsus)  glp1_7day.push('Semaglutide oral (Rybelsus®)');
+    if (meds.mounjaro)  glp1_7day.push('Tirzepatide (Mounjaro® / Zepbound®)');
+    if (meds.bydureon)  glp1_7day.push('Exenatide ER (Bydureon®)');
+    if (glp1_7day.length) {
+      pushMedPair({
+        emoji: '🩺',
+        lastDoseDate: eightDaysBefore,
+        stopDate: sevenDaysBefore,
+        lastDoseCountdown: '8 Days Before',
+        stopCountdown: '7 Days Before — STOP',
+        names: glp1_7day,
+        note: 'Do not resume until your doctor clears you after the procedure.'
+      });
+    }
+
+    // ── Steglatro — stop 4 days before, last dose 5 days before ──
+    const fiveDaysBefore = addDays(apptDay, -5);
+    if (meds.steglatro) {
+      pushMedPair({
+        emoji: '🔵',
+        lastDoseDate: fiveDaysBefore,
+        stopDate: fourDaysBefore,
+        lastDoseCountdown: '5 Days Before',
+        stopCountdown: '4 Days Before — STOP (84 hrs)',
+        names: ['Ertugliflozin (Steglatro)'],
+      });
+    }
+
+    // ── SGLT2s — stop 3 days before, last dose 4 days before ──
+    const sglt3day = [];
+    if (meds.brenzavvy) sglt3day.push('Bexagliflozin (Brenzavvy)');
+    if (meds.farxiga)   sglt3day.push('Dapagliflozin (Farxiga)');
+    if (meds.invokana)  sglt3day.push('Canagliflozin (Invokana)');
+    if (meds.jardiance) sglt3day.push('Empagliflozin (Jardiance)');
+    if (sglt3day.length) {
+      pushMedPair({
+        emoji: '🔵',
+        lastDoseDate: fourDaysBefore,
+        stopDate: threeDaysBefore,
+        lastDoseCountdown: '4 Days Before',
+        stopCountdown: '3 Days Before — STOP (72 hrs)',
+        names: sglt3day,
+      });
+    }
+
+    // ── Day-of stops — last dose the night before, stop = procedure day ──
+    const dayOf = [];
+    if (meds.dByetta)   dayOf.push('Exenatide (Byetta)');
+    if (meds.dVictoza)  dayOf.push('Liraglutide (Victoza)');
+    if (meds.dAdlyxin)  dayOf.push('Lixisenatide (Adlyxin)');
+    if (meds.dRybelsus) dayOf.push('Semaglutide oral (Rybelsus)');
+    if (dayOf.length) {
+      pushMedPair({
+        emoji: '📅',
+        lastDoseDate: nightBefore,
+        stopDate: apptDay,
+        lastDoseCountdown: '1 Day Before',
+        stopCountdown: 'Procedure Day — DO NOT TAKE',
+        names: dayOf,
+        note: 'Resume only when your doctor instructs you after the colonoscopy.'
+      });
+    }
+
+    // ── Build medication detail box ──────────────────────
+    const medsBox = document.getElementById('medsBox');
+    if (anyMed) {
+      let html = '<h4>💊 Your Personalized Medication Instructions</h4>';
+
+      if (meds.phentermine) {
+        html += block('⚖️', `Last Dose: ${formatDate(addDays(apptDay,-15))}  ·  Stop: ${formatDate(fourteenBefore)} (14 Days Before) — Phentermine (Adipex-P / Lomaira)`,
+          `Take your <strong>last dose</strong> on <strong>${formatDate(addDays(apptDay,-15))}</strong>. <strong>Stop completely</strong> on <strong>${formatDate(fourteenBefore)}</strong> — 14 days before your colonoscopy.`);
+      }
+      if (meds.bloodThinners) {
+        const btNames = meds.bloodThinnerList.join('</strong>, <strong>');
+        html += block('🚨', `Last Dose: ${formatDate(eightDaysBefore)}  ·  Stop: ${formatDate(sevenDaysBefore)} (7 Days Before) — Blood Thinners`,
+          `You are taking: <strong>${btNames}</strong>. Take your <strong>last dose on ${formatDate(eightDaysBefore)}</strong> then <strong>stop on ${formatDate(sevenDaysBefore)}</strong>. <strong>Call your doctor immediately</strong> to confirm it is safe to stop. Contact info is on your medication label and at <strong>kp.org</strong>. Also call if you have had a <strong>stent placed or stroke within the last year</strong>.`);
+      }
+      if (meds.warfarin) {
+        html += block('💬', `Last Dose: ${formatDate(eightDaysBefore)}  ·  Stop: ${formatDate(sevenDaysBefore)} (7 Days Before) — Warfarin (Coumadin)`,
+          `Take your <strong>last dose of Warfarin on ${formatDate(eightDaysBefore)}</strong>. <strong>Call the Anticoagulation Pharmacy</strong> to confirm your exact stop date before stopping.`);
+      }
+      if (meds.nsaids) {
+        html += block('🛑', `Last Dose: ${formatDate(eightDaysBefore)}  ·  Stop: ${formatDate(sevenDaysBefore)} (7 Days Before) — NSAIDs, Iron, Fish Oil & Vitamin E`,
+          `Take your <strong>last dose on ${formatDate(eightDaysBefore)}</strong>. Stop taking <strong>all NSAIDs</strong> (Ibuprofen, Motrin, Aleve, Advil, Naprosyn, Meloxicam, Mobic) as well as <strong>Iron</strong>, <strong>Fish Oil</strong>, and <strong>Vitamin E</strong> starting <strong>${formatDate(sevenDaysBefore)}</strong>.`);
+      }
+      if (meds.aspirin81) {
+        html += block('💛', 'Aspirin 81mg (Prescribed) — Do NOT Stop',
+          `<strong>Do not stop taking your Aspirin 81mg</strong> if it has been prescribed to you. Continue as normal through your procedure date.`);
+      }
+      if (meds.aspirin325) {
+        html += block('🛑', `Last Dose: ${formatDate(eightDaysBefore)}  ·  Stop: ${formatDate(sevenDaysBefore)} (7 Days Before) — Aspirin 325mg`,
+          `Take your <strong>last dose of Aspirin 325mg on ${formatDate(eightDaysBefore)}</strong>. Stop completely starting <strong>${formatDate(sevenDaysBefore)}</strong>.`);
+      }
+      if (glp1_7day.length) {
+        html += block('🩺', `Last Dose: ${formatDate(eightDaysBefore)}  ·  Stop: ${formatDate(sevenDaysBefore)} (7 Days Before) — GLP-1 Medication(s)`,
+          `Take your <strong>last dose on ${formatDate(eightDaysBefore)}</strong>. Stop taking <strong>${glp1_7day.join('</strong>, <strong>')}</strong> starting <strong>${formatDate(sevenDaysBefore)}</strong>. Do not resume until instructed by your doctor.`);
+      }
+      if (meds.steglatro) {
+        html += block('🔵', `Last Dose: ${formatDate(fiveDaysBefore)}  ·  Stop: ${formatDate(fourDaysBefore)} (4 Days / 84 hrs Before) — Ertugliflozin (Steglatro)`,
+          `Take your <strong>last dose of Steglatro on ${formatDate(fiveDaysBefore)}</strong>. Stop completely on <strong>${formatDate(fourDaysBefore)}</strong> — 4 days (84 hours) before your procedure.`);
+      }
+      if (sglt3day.length) {
+        html += block('🔵', `Last Dose: ${formatDate(fourDaysBefore)}  ·  Stop: ${formatDate(threeDaysBefore)} (3 Days / 72 hrs Before) — SGLT2 Inhibitor(s)`,
+          `Take your <strong>last dose on ${formatDate(fourDaysBefore)}</strong>. Stop taking <strong>${sglt3day.join('</strong>, <strong>')}</strong> on <strong>${formatDate(threeDaysBefore)}</strong> — 3 days (72 hours) before your procedure.`);
+      }
+      if (dayOf.length) {
+        html += block('📅', `Last Dose: ${formatDate(nightBefore)}  ·  Do NOT Take on Procedure Day — ${dayOf.join(', ')}`,
+          `Take your <strong>last dose the evening before on ${formatDate(nightBefore)}</strong>. Do <strong>not take</strong> <strong>${dayOf.join('</strong>, <strong>')}</strong> on the morning of your procedure (<strong>${formatDate(apptDay)}</strong>). Resume only when your doctor instructs you.`);
+      }
+
+      medsBox.innerHTML = html;
+      // Show the toggle row, reset to "No", keep medsBox hidden until user chooses Yes
+      document.getElementById('medsToggleRow').style.display = 'flex';
+      document.getElementById('showMedsNo').checked = true;
+      medsBox.style.display = 'none';
+    } else {
+      document.getElementById('medsToggleRow').style.display = 'none';
+      medsBox.style.display = 'none';
+    }
+
+    // Sort med steps by stop date (earliest first)
+    medSteps.sort((a, b) => a.sortDate - b.sortDate);
+
+    const prepSteps = [
+      {
+        type: 'solid',
+        emoji: '🍽️',
+        sortDate: new Date(twoDaysBefore.getFullYear(), twoDaysBefore.getMonth(), twoDaysBefore.getDate(), 18, 0),
+        dayLabel: formatShortDate(twoDaysBefore),
+        countdown: '2 Days Before',
+        timeLabel: '6:00 PM',
+        title: 'Last Solid Food — Dinner Tonight',
+        desc: `Eat your <strong>last solid meal</strong> at dinner tonight (by 6:00 PM). After this meal, do not eat any more solid foods until after your colonoscopy. You may continue drinking <strong>clear liquids only</strong> from this point forward.`
+      },
+      {
+        type: 'liquid',
+        emoji: '💧',
+        sortDate: new Date(twoDaysBefore.getFullYear(), twoDaysBefore.getMonth(), twoDaysBefore.getDate(), 18, 1),
+        dayLabel: formatShortDate(twoDaysBefore),
+        countdown: '2 Days Before',
+        timeLabel: 'After 6:00 PM',
+        title: 'Begin Clear Liquids Only',
+        desc: `After your final meal, switch entirely to <strong>clear liquids</strong>. Stay well-hydrated throughout the day and evening. See the list below for approved clear liquid options. <strong>Avoid anything red, purple, or with pulp.</strong>`
+      },
+      {
+        type: 'liquid',
+        emoji: '🥤',
+        sortDate: new Date(nightBefore.getFullYear(), nightBefore.getMonth(), nightBefore.getDate(), 8, 0),
+        dayLabel: formatShortDate(nightBefore),
+        countdown: '1 Day Before',
+        timeLabel: 'All Day',
+        title: 'Clear Liquids All Day',
+        desc: `Continue clear liquids throughout the entire day. Do <strong>not</strong> eat any solid foods. Stay hydrated — drink plenty of fluids to prepare your body and make the GoLYTELY prep easier.`
+      },
+      {
+        type: 'prep',
+        emoji: '🧴',
+        sortDate: new Date(nightBefore.getFullYear(), nightBefore.getMonth(), nightBefore.getDate(), 18, 0),
+        dayLabel: formatShortDate(nightBefore),
+        countdown: '1 Day Before',
+        timeLabel: '6:00 PM',
+        title: 'Start GoLYTELY Prep — Begin the Evening Dose',
+        desc: `At <strong>6:00 PM</strong>, begin drinking your GoLYTELY preparation. Drink <strong>¾ of the full container</strong> this evening. Drink one 8 oz glass every 10–15 minutes until ¾ is finished. <strong>Save the remaining ¼ container for tomorrow morning.</strong> You may add crystal light or flavor packets if included.`
+      },
+      {
+        type: 'final',
+        emoji: '✅',
+        sortDate: new Date(apptDay.getFullYear(), apptDay.getMonth(), apptDay.getDate(), ((hr - 5) + 24) % 24, mn),
+        dayLabel: formatShortDate(apptDay),
+        countdown: 'Procedure Day',
+        timeLabel: finalPrepTime,
+        title: `Finish GoLYTELY — Final ¼ Dose (5 Hours Before Procedure)`,
+        desc: `At <strong>${finalPrepTime}</strong> (5 hours before your ${formatTime(hr, mn)} procedure), drink the <strong>remaining ¼ of the GoLYTELY container</strong>. Drink it over 30–45 minutes. After finishing, drink nothing more — <strong>stop all liquids</strong> at least 2 hours before your procedure time.`
+      },
+      {
+        type: 'appt',
+        emoji: '🏥',
+        sortDate: new Date(apptDay.getFullYear(), apptDay.getMonth(), apptDay.getDate(), hr, mn),
+        dayLabel: formatShortDate(apptDay),
+        countdown: 'Procedure Day',
+        timeLabel: formatTime(hr, mn),
+        title: 'Your Colonoscopy Appointment',
+        desc: `Arrive <strong>15–30 minutes early</strong> to check in. Bring your photo ID and insurance card. <strong>Do not drive yourself</strong> — you will need a responsible adult to drive you home after the procedure due to sedation.${providerName ? ` Your provider is <strong>${providerName}</strong>.` : ''}`
+      }
+    ];
+
+    // Merge and sort everything by actual date/time
+    const allSteps = [...medSteps, ...prepSteps].sort((a, b) => a.sortDate - b.sortDate);
+
+    // Update header
+    document.getElementById('resultName').textContent =
+      patientName ? `${patientName}'s Prep Schedule` : 'Your Colonoscopy Preparation';
+    document.getElementById('resultMeta').textContent =
+      `📅 Appointment: ${formatDate(apptDay)} at ${formatTime(hr, mn)}` +
+      (providerName ? `  ·  ${providerName}` : '');
+    document.getElementById('resultLocation').style.display = 'block';
+
+    // Render timeline
+    const tl = document.getElementById('timeline');
+    tl.innerHTML = allSteps.map(s => `
+      <div class="step ${s.type}">
+        <div class="step-left">
+          <div class="step-dot">${s.emoji}</div>
+        </div>
+        <div class="step-body">
+          <div class="step-countdown">${s.countdown}</div>
+          <div class="step-time"><strong>${s.dayLabel}</strong>${s.timeLabel ? ' &nbsp;·&nbsp; ' + s.timeLabel : ''}</div>
+          <div class="step-title">${s.title}</div>
+          <div class="step-desc">${s.desc}</div>
+        </div>
+      </div>
+    `).join('');
+
+    // Build plain-text version for Epic AVS copy
+    const plain = buildEpicText(patientName, providerName, apptDay, hr, mn, finalPrepTime, twoDaysBefore, nightBefore,
+      meds, fourteenBefore, sevenDaysBefore, fourDaysBefore, threeDaysBefore, glp1_7day, sglt3day, dayOf);
+    document.getElementById('epicText').value = plain;
+
+    // Show results
+    document.getElementById('results').style.display = 'block';
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function buildEpicText(name, provider, apptDay, hr, mn, finalPrepTime, twoDaysBefore, nightBefore,
+      meds, fourteenBefore, sevenDaysBefore, fourDaysBefore, threeDaysBefore, glp1_7day, sglt3day, dayOf) {
+    const fd = (d) => d.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
+    const ft = (h, m) => formatTime(h, m);
+
+    let medSection = '';
+    const anyMed = meds && Object.values(meds).some(Boolean);
+    if (anyMed) {
+      medSection = `
+─────────────────────────────────────
+MEDICATION INSTRUCTIONS
+─────────────────────────────────────`;
+      if (meds.phentermine) medSection += `\n\n⚖️ STOP PHENTERMINE (ADIPEX-P / LOMAIRA) — ${fd(fourteenBefore)} (14 Days Before)\nStop taking Phentermine 14 days before your procedure.`;
+      if (meds.bloodThinners) medSection += `\n\n🚨 BLOOD THINNERS / ANTICOAGULANTS — CALL YOUR DOCTOR IMMEDIATELY\nIf you are taking Clopidogrel (Plavix), Dabigatran (Pradaxa), Rivaroxaban (Xarelto), Apixaban (Eliquis), Ticlopidine (Ticlid), Prasugrel (Effient), Edoxaban (Savaysa), Heparin, Lovenox, Ticagrelor (Brilinta), or any other blood thinners — call your doctor immediately. Contact info is on your medication label or at kp.org under medications. If you have had a stent placed or a stroke within the last year, call your doctor.`;
+      if (meds.warfarin) medSection += `\n\nWARFARIN (COUMADIN): Call the Anticoagulation Pharmacy for specific instructions on when to stop.`;
+      if (meds.nsaids) medSection += `\n\n🛑 STOP NSAIDS, IRON, FISH OIL & VITAMIN E — Starting ${fd(sevenDaysBefore)}\nStop all NSAIDs (Ibuprofen, Motrin, Aleve, Advil, Naprosyn, Meloxicam, Mobic), Iron supplements, Fish Oil, and Vitamin E 7 days before your procedure.`;
+      if (meds.aspirin81) medSection += `\n\n💛 ASPIRIN 81MG — DO NOT STOP\nContinue taking your prescribed Aspirin 81mg as normal.`;
+      if (meds.aspirin325) medSection += `\n\n🛑 STOP ASPIRIN 325MG — Starting ${fd(sevenDaysBefore)}\nStop taking Aspirin 325mg 7 days before your procedure.`;
+      if (glp1_7day && glp1_7day.length) medSection += `\n\n🩺 STOP GLP-1 MEDICATION(S) — Starting ${fd(sevenDaysBefore)}\nStop taking: ${glp1_7day.join(', ')}. Do not resume until your doctor instructs you.`;
+      if (meds.steglatro) medSection += `\n\n🔵 STOP ERTUGLIFLOZIN (STEGLATRO) — ${fd(fourDaysBefore)} (4 Days / 84 Hours Before)\nStop taking Steglatro 4 days before your procedure.`;
+      if (sglt3day && sglt3day.length) medSection += `\n\n🔵 STOP SGLT2 INHIBITOR(S) — ${fd(threeDaysBefore)} (3 Days / 72 Hours Before)\nStop taking: ${sglt3day.join(', ')} 3 days before your procedure.`;
+      if (dayOf && dayOf.length) medSection += `\n\n📅 DO NOT TAKE ON PROCEDURE DAY: ${dayOf.join(', ')}\nDo not take these medications on ${fd(apptDay)}. Resume only when your doctor says it is safe.`;
+    }
+
+    return `COLONOSCOPY PREPARATION INSTRUCTIONS
+${name ? `Patient: ${name}` : ''}
+Appointment: ${fd(apptDay)} at ${ft(hr, mn)}${provider ? `\nProvider: ${provider}` : ''}
+${medSection}
+
+─────────────────────────────────────
+PREP SCHEDULE
+─────────────────────────────────────
+
+STEP 1 — ${fd(twoDaysBefore)} at 6:00 PM
+LAST SOLID FOOD
+Eat your last solid meal by 6:00 PM. After this, no more solid foods until after your colonoscopy.
+
+STEP 2 — ${fd(twoDaysBefore)} after 6:00 PM
+BEGIN CLEAR LIQUIDS ONLY
+Switch to clear liquids only. Approved options: water, clear broth, apple juice, white grape juice, lemonade (no pulp), clear sports drinks (no red/purple), plain gelatin (no red/purple), black coffee or plain tea. Avoid anything red, purple, or with pulp.
+
+STEP 3 — ${fd(nightBefore)}, All Day
+CLEAR LIQUIDS ALL DAY
+Continue clear liquids all day. No solid foods. Stay well hydrated.
+
+STEP 4 — ${fd(nightBefore)} at 6:00 PM
+START GOLYTELY PREP — EVENING DOSE
+Begin drinking GoLYTELY at 6:00 PM. Drink 3/4 of the full container this evening (one 8 oz glass every 10-15 minutes). Save the remaining 1/4 for tomorrow morning.
+
+STEP 5 — ${fd(apptDay)} at ${finalPrepTime}
+FINISH GOLYTELY — FINAL 1/4 DOSE
+At ${finalPrepTime} (5 hours before your procedure), drink the remaining 1/4 of the GoLYTELY container over 30-45 minutes. Stop all liquids at least 2 hours before your procedure.
+
+STEP 6 — ${fd(apptDay)} at ${ft(hr, mn)}
+YOUR COLONOSCOPY APPOINTMENT
+Arrive 15-30 minutes early. Bring photo ID and insurance card. Do NOT drive yourself — you will need a driver home due to sedation.
+
+Questions? Please call your provider's office.
+`;
+  }
+
+  function printResults() {
+    const resultsEl = document.getElementById('results');
+    if (resultsEl.style.display === 'none' || !resultsEl.style.display) {
+      alert('Please generate a prep schedule first before printing.');
+      return;
+    }
+
+    // Grab all page styles
+    const styles = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]'))
+      .map(el => el.outerHTML).join('\n');
+
+    // Clone results content
+    const content = resultsEl.innerHTML;
+
+    const printWindow = window.open('', '_blank', 'width=800,height=900');
+    printWindow.document.write(`<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Colonoscopy Prep Schedule</title>
+  ${styles}
+  <style>
+    body { background: white; font-family: 'Inter', sans-serif; padding: 0; margin: 0; }
+    .action-row, #epicText { display: none !important; }
+    main { max-width: 100%; padding: 0; margin: 0; }
+    .results-header { border-radius: 0; }
+    .timeline { box-shadow: none; }
+    @media print {
+      body { background: white; }
+      .action-row { display: none !important; }
+      .results-header, .step-dot, .tips-box, .meds-box,
+      .med-cat-title, .results-logo, .step-countdown,
+      .lastdose .step-dot, .meds .step-dot {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div id="results" style="display:block;">
+    ${content}
+  </div>
+</main>
+<script>
+  window.onload = function() {
+    setTimeout(function() { window.print(); }, 400);
+  };
+<\/script>
+</body>
+</html>`);
+    printWindow.document.close();
+  }
+
+  function copyText() {
+    const ta = document.getElementById('epicText');
+    ta.select();
+    try {
+      navigator.clipboard.writeText(ta.value).then(() => {
+        alert('Prep instructions copied! Paste into Epic After Visit Summary.');
+      }).catch(() => {
+        document.execCommand('copy');
+        alert('Prep instructions copied! Paste into Epic After Visit Summary.');
+      });
+    } catch(e) {
+      document.execCommand('copy');
+      alert('Prep instructions copied!');
+    }
+  }
+
+  // Default to today + 3 days as a helpful starting point
+  const d = new Date();
+  d.setDate(d.getDate() + 3);
+  document.getElementById('apptDate').valueAsDate = d;
+  document.getElementById('apptTime').value = '08:00';
+</script>
+</body>
+</html>
